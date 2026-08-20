@@ -1,0 +1,30 @@
+{
+    "name": "attributes-php/template-ext",
+    "type": "library",
+    "description": "Template PHP extension with string to_snake_case conversion",
+    "keywords": [
+        "template",
+        "snake_case",
+        "string",
+        "extension"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.1"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TemplateExt\\Tests\\": "tests/php/"
+        }
+    },
+    "require-dev": {
+        "laravel/pint": "1.30",
+        "pestphp/pest": "^3.0"
+    },
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
