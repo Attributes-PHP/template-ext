@@ -1,16 +1,16 @@
 {
     "name": "attributes-php/template-ext",
     "type": "library",
-    "description": "Template PHP extension with hello world and Pascal triangle functions",
+    "description": "Template PHP extension with string to_snake_case conversion",
     "keywords": [
         "template",
-        "hello-world",
-        "pascal",
+        "snake_case",
+        "string",
         "extension"
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2"
+        "php": "^8.1"
     },
     "autoload-dev": {
         "psr-4": {

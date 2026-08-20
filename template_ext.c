@@ -5,6 +5,8 @@
 #include "php.h"
 #include "ext/standard/info.h"
 #include "template_ext.h"
+#include <ctype.h>
+#include <string.h>
 
 /* Module startup */
 PHP_MINIT_FUNCTION(template_ext)
@@ -40,43 +42,81 @@ PHP_MINFO_FUNCTION(template_ext)
     DISPLAY_INI_ENTRIES();
 }
 
-/* Pascal's triangle function - computes binomial coefficient C(n, k) */
-PHP_FUNCTION(pascal_triangle)
+/* Helper function to check if a character is uppercase */
+static inline int is_uppercase(char c)
 {
-    zend_long n, k;
-    
-    ZEND_PARSE_PARAMETERS_START(2, 2)
-        Z_PARAM_LONG(n)
-        Z_PARAM_LONG(k)
-    ZEND_PARSE_PARAMETERS_END();
-    
-    if (n < 0 || k < 0 || k > n) {
-        php_error_docref(NULL, E_WARNING, "Invalid parameters: n and k must be non-negative, and k must be <= n");
-        RETURN_FALSE;
-    }
-    
-    /* Compute binomial coefficient C(n, k) = n! / (k! * (n-k)!) */
-    /* Using iterative approach to avoid overflow for reasonable values */
-    zend_long result = 1;
-    zend_long i;
-    
-    /* C(n, k) = C(n, n-k), so use the smaller k for efficiency */
-    if (k > n - k) {
-        k = n - k;
-    }
-    
-    for (i = 1; i <= k; i++) {
-        result = result * (n - k + i) / i;
-    }
-    
-    RETURN_LONG(result);
+    return c >= 'A' && c <= 'Z';
 }
 
-/* Hello world function */
-PHP_FUNCTION(hello_world)
+/* Helper function to check if a character is alphanumeric */
+static inline int is_alphanumeric(char c)
 {
-    php_printf("Hello, World!\n");
-    RETURN_TRUE;
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+}
+
+/* Converts a string to snake_case */
+PHP_FUNCTION(to_snake)
+{
+    char *input;
+    size_t input_len;
+    
+    ZEND_PARSE_PARAMETERS_START(1, 1)
+        Z_PARAM_STRING(input, input_len)
+    ZEND_PARSE_PARAMETERS_END();
+    
+    if (input_len == 0) {
+        RETURN_EMPTY_STRING();
+    }
+    
+    // Allocate output buffer (worst case: every char becomes underscore + char)
+    char *output = emalloc(input_len * 2 + 1);
+    size_t output_len = 0;
+    int prev_was_separator = 0;
+    
+    for (size_t i = 0; i < input_len; i++) {
+        char c = input[i];
+        
+        // Handle separators: convert -, space to underscore
+        if (c == '-' || c == ' ') {
+            if (output_len > 0 && !prev_was_separator) {
+                output[output_len++] = '_';
+            }
+            prev_was_separator = 1;
+            continue;
+        }
+        
+        // Handle uppercase letters
+        if (is_uppercase(c)) {
+            // Add underscore before uppercase letter (except at start)
+            if (output_len > 0 && !prev_was_separator) {
+                // Check if previous character was lowercase (camelCase)
+                if (i > 0 && islower(input[i-1])) {
+                    output[output_len++] = '_';
+                }
+            }
+            output[output_len++] = tolower(c);
+            prev_was_separator = 0;
+        } else if (is_alphanumeric(c)) {
+            // Just copy lowercase letters and numbers
+            output[output_len++] = c;
+            prev_was_separator = 0;
+        } else {
+            // Skip other special characters
+            if (output_len > 0 && !prev_was_separator) {
+                prev_was_separator = 1;
+            }
+        }
+    }
+    
+    // Remove trailing underscore
+    while (output_len > 0 && output[output_len - 1] == '_') {
+        output_len--;
+    }
+    
+    output[output_len] = '\0';
+    
+    RETVAL_STRINGL(output, output_len);
+    efree(output);
 }
 
 /* Module entry */

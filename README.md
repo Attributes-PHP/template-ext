@@ -1,11 +1,18 @@
 # Template Extension
 
-**Template Extension** is a hello world PHP extension template with Pascal's triangle functionality.
+**Template Extension** is a PHP extension template with string to_snake_case conversion functionality.
 
 ## Features
 
-- `hello_world()` - A simple hello world function
-- `pascal_triangle(int $n, int $k)` - Computes binomial coefficient C(n, k) from Pascal's triangle
+- `to_snake(string $input)` - Converts strings to snake_case format
+
+## Supported Conversions
+
+- camelCase → snake_case
+- PascalCase → snake_case
+- kebab-case → snake_case
+- Space separated → snake_case
+- Already snake_case → snake_case (unchanged)
 
 ## Installation
 
@@ -21,25 +28,31 @@ make install
 ```php
 <?php
 
-use TemplateExt\hello_world;
-use TemplateExt\pascal_triangle;
+use TemplateExt\to_snake;
 
-// Hello world
-hello_world(); // Outputs: Hello, World!
+// camelCase to snake_case
+to_snake('camelCase');           // Returns: "camel_case"
+to_snake('longVariableName');    // Returns: "long_variable_name"
 
-// Pascal's triangle - binomial coefficients
-// C(5, 2) = 10 (5 choose 2)
-pascal_triangle(5, 2); // Returns: 10
+// PascalCase to snake_case
+to_snake('FirstName');           // Returns: "first_name"
+to_snake('HTTPResponse');        // Returns: "http_response"
 
-// C(10, 5) = 252
-pascal_triangle(10, 5); // Returns: 252
+// kebab-case to snake_case
+to_snake('first-name');          // Returns: "first_name"
+
+// Space separated to snake_case
+to_snake('first name');          // Returns: "first_name"
+
+// Already snake_case
+to_snake('first_name');          // Returns: "first_name"
 ```
 
 ## Development
 
 ### Prerequisites
 
-- PHP 8.2 or later
+- PHP 8.1 or later
 - Ceedling for C unit tests
 - Composer for PHP tests
 
@@ -69,7 +82,7 @@ task lint
 
 - **C Unit Tests**: Located in `tests/c/` using Ceedling with Unity test framework
   - Uses `TEST_CASE` and `TEST_MATRIX` macros for parameterized testing
-  - Tests Pascal's triangle calculation logic
+  - Tests string to snake_case conversion logic
   
 - **PHP Integration Tests**: Located in `tests/php/` using PestPHP
   - Tests the PHP extension functions

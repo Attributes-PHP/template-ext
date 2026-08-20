@@ -1,7 +1,7 @@
 #ifndef TEST_HELPERS_H
 #define TEST_HELPERS_H
 
-// Pascal's triangle calculation function for testing
-long pascal_triangle_calc(long n, long k);
+// String to snake_case conversion function for testing
+char* to_snake_calc(const char* input);
 
 #endif /* TEST_HELPERS_H */
