@@ -1,0 +1,30 @@
+{
+    "name": "attributes-php/template-ext",
+    "type": "library",
+    "description": "Template PHP extension with hello world and Pascal triangle functions",
+    "keywords": [
+        "template",
+        "hello-world",
+        "pascal",
+        "extension"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.2"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TemplateExt\\Tests\\": "tests/php/"
+        }
+    },
+    "require-dev": {
+        "laravel/pint": "1.30",
+        "pestphp/pest": "^3.0"
+    },
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
